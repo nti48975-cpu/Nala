@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมจับคู่ 12 ใบ</title>
+
+<style>
+body{
+    font-family:sans-serif;
+    text-align:center;
+    background:#f0f2f5;
+}
+
+h1{
+    color:#333;
+}
+
+.game-board{
+    display:grid;
+    grid-template-columns:repeat(4,100px);
+    gap:10px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.card{
+    width:100px;
+    height:100px;
+    background:#2196f3;
+    border-radius:10px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:50px;
+    cursor:pointer;
+    user-select:none;
+}
+
+.card.show{
+    background:white;
+}
+
+.card.matched{
+    background:#90ee90;
+}
+</style>
+</head>
+<body>
+
+<h1>🎮 เกมจับคู่ภาพ 12 ใบ</h1>
+<p>จับคู่ให้ครบทั้ง 6 คู่</p>
+
+<div class="game-board" id="board"></div>
+
+<script>
+const emojis = ["🐶","🐱","🐼","🦊","🐰","🦁"];
+let cards = [...emojis, ...emojis];
+
+cards.sort(() => Math.random() - 0.5);
+
+const board = document.getElementById("board");
+
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let matchedPairs = 0;
+
+cards.forEach(symbol => {
+
+    const card = document.createElement("div");
+    card.classList.add("card");
+    card.dataset.symbol = symbol;
+    card.textContent = "❓";
+
+    card.addEventListener("click", () => {
+
+        if(lockBoard) return;
+        if(card === firstCard) return;
+        if(card.classList.contains("matched")) return;
+
+        card.textContent = symbol;
+        card.classList.add("show");
+
+        if(!firstCard){
+            firstCard = card;
+            return;
+        }
+
+        secondCard = card;
+
+        if(firstCard.dataset.symbol === secondCard.dataset.symbol){
+
+            firstCard.classList.add("matched");
+            secondCard.classList.add("matched");
+
+            matchedPairs++;
+
+            firstCard = null;
+            secondCard = null;
+
+            if(matchedPairs === 6){
+                setTimeout(() => {
+                    alert("🎉 คุณชนะแล้ว!");
+                }, 300);
+            }
+
+        }else{
+
+            lockBoard = true;
+
+            setTimeout(() => {
+                firstCard.textContent = "❓";
+                secondCard.textContent = "❓";
+
+                firstCard.classList.remove("show");
+                secondCard.classList.remove("show");
+
+                firstCard = null;
+                secondCard = null;
+                lockBoard = false;
+            }, 1000);
+        }
+    });
+
+    board.appendChild(card);
+});
+</script>
+
+</body>
+  </html>
